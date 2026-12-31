@@ -7,19 +7,18 @@ on:
 
 permissions:
   contents: write
+  packages: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/sweet-rice/latex-ci:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
-
-      - name: Install LaTeX
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            chktex latexmk lmodern texlive-latex-recommended \
-            texlive-latex-extra texlive-fonts-recommended
 
       - name: Lint LaTeX
         run: find docs/src -name '*.tex' -exec chktex -q {} +

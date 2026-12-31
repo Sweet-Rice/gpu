@@ -1,16 +1,41 @@
- - name: Install LaTeX
+name: Whitepaper
 
-    run: | 
-      sudo apt-get update
-      sudo apt-get install -y --no-install-recommends \
-        latexmk lmodern texlive-latex-recommended \ 
-        texlive-latex-extra texlive-fonts-recommended
+on:
+  push:
+    branches: ["main"]
+    paths: ["docs/src/**", ".github/workflows/whitepaper.yml"]
 
-- name: Build PDF
-  run: |
-    latexmk -pdf -cd -interaction=nonstopmode -halt-on-error \
-      -jobname=whitepaper \
-      -auxdir="$PWD/buid/tex" -outdir="%PWD/docs/pdf" \
-      docs/src/main.tex
+permissions:
+  contents: write
 
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
 
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            chktex latexmk lmodern texlive-latex-recommended \
+            texlive-latex-extra texlive-fonts-recommended
+
+      - name: Lint LaTeX
+        run: find docs/src -name '*.tex' -exec chktex -q {} +
+
+      - name: Build PDF
+        run: |
+          latexmk -pdf -cd -interaction=nonstopmode -halt-on-error \
+            -jobname=whitepaper \
+            -auxdir="$PWD/build/tex" -outdir="$PWD/docs/pdf" \
+            docs/src/main.tex
+
+      - name: Commit PDF
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/pdf
+          git commit -m "Rebuild whitepaper"
+          git pull --rebase origin main
+          git push origin HEAD:main

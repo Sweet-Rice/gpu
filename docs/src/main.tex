@@ -1,0 +1,27 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern, amsmath, booktabs, graphicx, xcolor, listings}
+\usepackage[colorlinks=true]{hyperref}
+
+\lstset{
+  language=Verilog,
+  morekeywords={logic, typedef, struct, packed, always_ff, always_comb},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray},
+  columns=fullflexible, keepspaces=true, breaklines=true
+}
+
+\title{Teforce 1080}
+\author{Tai Tran}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\input{sections/overview}
+\input{sections/isa}
+
+\end{document}

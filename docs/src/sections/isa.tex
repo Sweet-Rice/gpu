@@ -1,3 +1,5 @@
 \section{Instruction Set Architecture}
 
-hello
+After a brief period of research into NVIDIA and AMD implementations of graphics cards, I decided to follow suit with their philosophy of changing hardware-level ISAs on every generation while maintaining a stable, higher level virtual ISA (e.g. NVIDIA PTX). 
+For this particular chip, as it is mostly an educational tool, I decided on a 128 bit wide instruction set: the top 64 being scheduling hints, the next 32 being extensions, and the bottom 32 being proper RV32IM (RISC-V). The intention behind this is to reuse an existing, well documented architecture for performing general calculations, while learning the optimizations and tricks GPUs use and shoving those features into the other bits of the instruction set. This should allow me to extend and implement new features in the chip without dealing with the consequences of a tightly coupled and smaller ISA, freely expanding capability as I see fit. 
+At the time of writing, there is not much capability beyond RV32IM, and it would be inaccurate to say that RV32IM itself is implemented fully.

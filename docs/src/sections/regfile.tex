@@ -1,0 +1,12 @@
+\section{Register File}
+
+This is by far the most difficult component to conceptualize both mentally and in code for me. I had never written a memory system this complex nor parallel before. 
+
+Per scheduler, 16 lanes each receive their own theoretical limit of 32 registers per warp, with 32 warps. Of course, as consistent with modern NVIDIA CUDA programming models, each lane can increase the theoretical capacity of warps by shrinking the number of registers per warp, and vice versa. It was very strange to learn, but eventually I figured the best mental model was to see a single core cloned 16 different ways with the capability to present itself as 32 different standard states.
+
+In order to be memory conscious (as is the case with smaller hardware) I decided to follow NVIDIA's philosophy of banking registers to avoid the expense of multiported memory cells. 
+
+A standard BRAM is able to take one read and one write at a time, so traditional CPU designs on FPGAs double up the memory (use multi-ported memory in silicon) so there are two copies of any given register, which allows for multiple reads. This allows for a guaranteed single cycle double register read so that instructions such as "add" may execute without excess latency. However, as GPUs favor raw throughput over low latency, I opted for a banked register architecture. This allocates registers oddly numbered to one bank and registers evenly numbered to another. With this system, we can avoid a majority of situations where latency occurs from registers of the same cell attempting to be read on a given instruction. Of course, there are moments where, for example, x2 and x4 want to be read, so we pipeline the first register and read the second register on the next cycle so we can continue. 
+Compilers can optimize this away further by reorganizing registers to minimize the amount of same-banked register pairs in instructions. 
+
+The address space used for the register files is configured so the lowest bit determines which bank the register rests on. This allows for bank-related calculations and controls to be easily and cheaply configured using a single bit in the address space by leveraging the fact that adding one to any given number toggles whether or not it is even or odd.

@@ -28,7 +28,7 @@ module regfile import gpu_pkg::*; (
 	input logic uses_rs2,
 	output logic stall,
 	
-	output logic op_valid,
+	output logic op_valid, //both ops are ready to be used
 	output logic [LANES-1:0][XLEN-1:0] op_a, op_b,
 
 	input logic wr_en,
